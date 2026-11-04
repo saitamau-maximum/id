@@ -174,7 +174,7 @@ pnpm seed
 ### 環境変数
 
 - 機密情報は `.env` や `.dev.vars` に設定（Git管理対象外）
-- 公開情報は `wrangler.toml` に設定
+- 公開情報は `wrangler.jsonc` に設定
 
 ### データベース
 

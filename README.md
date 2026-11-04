@@ -107,8 +107,8 @@ Guild ID と Channel ID は、ブラウザで Discord を開いたときに URL 
 
 ### 環境変数の設定 (基本的に触る必要なし)
 
-公開しても問題ない情報は `wrangler.toml` の `[vars]`, `[env.preview.vars]`, `[env.production.vars]` に設定します。
-`[vars]` がローカル開発用、 `[env.preview.vars]` が Preview 環境用、 `[env.production.vars]` が本番環境用です。
+公開しても問題ない情報は `wrangler.jsonc` の `vars`, `env.preview.vars`, `env.production.vars` に設定します。
+`vars` がローカル開発用、 `env.preview.vars` が Preview 環境用、 `env.production.vars` が本番環境用です。
 
 各変数の説明を以下に記載します。
 - `CLIENT_REDIRECT_URL`: ログイン後にクライアント側にリダイレクトされる URL。
