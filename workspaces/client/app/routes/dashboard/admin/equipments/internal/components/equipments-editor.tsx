@@ -1,4 +1,5 @@
 import type { EquipmentWithOwner } from "@idp/schema/entity/equipment";
+import { ROLE_IDS } from "@idp/schema/entity/role";
 import { useCallback } from "react";
 import { Edit, Plus, Trash } from "react-feather";
 import { css } from "styled-system/css";
@@ -8,6 +9,7 @@ import { ConfirmDialog } from "~/components/logic/callable/confirm";
 import { ButtonLike } from "~/components/ui/button-like";
 import { IconButton } from "~/components/ui/icon-button";
 import { Table } from "~/components/ui/table";
+import { useAuth } from "~/hooks/use-auth";
 import { formatDateTime } from "~/utils/date";
 import { useCreateEquipment } from "../hooks/use-create-equipments";
 import { useDeleteEquipment } from "../hooks/use-delete-equipments";
@@ -16,6 +18,11 @@ import { useUpdateEquipment } from "../hooks/use-update-equipments";
 import { EquipmentDialog } from "./callable-equipment-dialog";
 
 export const EquipmentEditor = () => {
+	const { user } = useAuth();
+	const canManageEquipments =
+		user?.roles.some(
+			(role) => role.id === ROLE_IDS.ADMIN || role.id === ROLE_IDS.ACCOUNTANT,
+		) ?? false;
 	const { data: equipments } = useEquipments();
 	const { mutate: createEquipment } = useCreateEquipment();
 	const { mutate: updateEquipment } = useUpdateEquipment();
@@ -71,12 +78,14 @@ export const EquipmentEditor = () => {
 				>
 					備品一覧
 				</h2>
-				<button type="button" onClick={handleCreateEquipment}>
-					<ButtonLike variant="primary" size="sm">
-						<Plus size={16} />
-						備品を追加
-					</ButtonLike>
-				</button>
+				{canManageEquipments && (
+					<button type="button" onClick={handleCreateEquipment}>
+						<ButtonLike variant="primary" size="sm">
+							<Plus size={16} />
+							備品を追加
+						</ButtonLike>
+					</button>
+				)}
 			</div>
 			{equipments && equipments.length > 0 ? (
 				<Table.Root>
@@ -87,7 +96,7 @@ export const EquipmentEditor = () => {
 							<Table.Th>作成日</Table.Th>
 							<Table.Th>最終更新</Table.Th>
 							<Table.Th>所有者</Table.Th>
-							<Table.Th>操作</Table.Th>
+							{canManageEquipments && <Table.Th>操作</Table.Th>}
 						</Table.Tr>
 					</thead>
 					<tbody>
@@ -123,30 +132,32 @@ export const EquipmentEditor = () => {
 										link
 									/>
 								</Table.Td>
-								<Table.Td>
-									<div
-										className={css({
-											display: "flex",
-											gap: 2,
-											width: "fit-content",
-										})}
-									>
-										<IconButton
-											label="編集"
-											onClick={() => handleEditEquipment(equipment)}
+								{canManageEquipments && (
+									<Table.Td>
+										<div
+											className={css({
+												display: "flex",
+												gap: 2,
+												width: "fit-content",
+											})}
 										>
-											<Edit size={16} />
-										</IconButton>
-										/
-										<IconButton
-											label="削除"
-											color="danger"
-											onClick={() => handleDeleteEquipment(equipment)}
-										>
-											<Trash size={16} />
-										</IconButton>
-									</div>
-								</Table.Td>
+											<IconButton
+												label="編集"
+												onClick={() => handleEditEquipment(equipment)}
+											>
+												<Edit size={16} />
+											</IconButton>
+											/
+											<IconButton
+												label="削除"
+												color="danger"
+												onClick={() => handleDeleteEquipment(equipment)}
+											>
+												<Trash size={16} />
+											</IconButton>
+										</div>
+									</Table.Td>
+								)}
 							</Table.Tr>
 						))}
 					</tbody>
