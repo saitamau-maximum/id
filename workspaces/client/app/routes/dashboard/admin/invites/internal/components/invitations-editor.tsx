@@ -1,4 +1,5 @@
 import type { InviteWithIssuer } from "@idp/schema/entity/invite";
+import { ROLE_IDS } from "@idp/schema/entity/role";
 import { type MouseEventHandler, useCallback } from "react";
 import { Plus, Trash } from "react-feather";
 import { css } from "styled-system/css";
@@ -9,6 +10,8 @@ import { InformationDialog } from "~/components/logic/callable/information";
 import { ButtonLike } from "~/components/ui/button-like";
 import { IconButton } from "~/components/ui/icon-button";
 import { Table } from "~/components/ui/table";
+import { useAuth } from "~/hooks/use-auth";
+import { useToast } from "~/hooks/use-toast";
 import { formatDateTime } from "~/utils/date";
 import { useDeleteInvitation } from "../hooks/use-delete-invitation";
 import { useGenerateInvitation } from "../hooks/use-generate-invitation";
@@ -17,14 +20,25 @@ import { GenerateInvitationURLDialog } from "./callable-generate-invitation-url-
 import { InvitationURLDisplay } from "./invitation-url-display";
 
 export const InvitationsEditor = () => {
+	const { user } = useAuth();
+	const isAdmin =
+		user?.roles.some((role) => role.id === ROLE_IDS.ADMIN) ?? false;
+	const { pushToast } = useToast();
 	const { data: invitations } = useInvitations();
 	const { mutate: generateInvitation } = useGenerateInvitation();
 
 	const handleGenerateInvitation = useCallback(async () => {
+		if (!isAdmin) {
+			pushToast({
+				title: "招待リンクを生成する権限がありません",
+				type: "error",
+			});
+			return;
+		}
 		const res = await GenerateInvitationURLDialog.call();
 		if (res.type === "dismiss") return;
 		generateInvitation(res.payload);
-	}, [generateInvitation]);
+	}, [isAdmin, pushToast, generateInvitation]);
 
 	return (
 		<div>
