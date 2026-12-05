@@ -37,7 +37,7 @@ export default function AdminInvites() {
 				</h2>
 				<ProvisionalUsersTable />
 			</div>
-			{isAdmin && <GenerateInvitationURLDialog />}
+			<GenerateInvitationURLDialog />
 		</div>
 	);
 }
