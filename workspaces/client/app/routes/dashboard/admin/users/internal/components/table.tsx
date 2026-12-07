@@ -17,7 +17,11 @@ import { useAllUsers } from "../hooks/use-all-user";
 import { useConfirmPayment } from "../hooks/use-confirm-payment";
 import { useUpdateRole } from "../hooks/use-update-role";
 
-export const MemberUsersTable = () => {
+export const MemberUsersTable = ({
+	canEditRoles,
+}: {
+	canEditRoles: boolean;
+}) => {
 	const { data: users } = useAllUsers();
 	const memberUsers = users.filter((user) =>
 		user.roles.some((role) => role.id === ROLE_IDS.MEMBER),
@@ -40,14 +44,18 @@ export const MemberUsersTable = () => {
 			</thead>
 			<tbody>
 				{memberUsers.map((user) => (
-					<UserTableRow key={user.id} user={user} />
+					<UserTableRow key={user.id} user={user} canEditRoles={canEditRoles} />
 				))}
 			</tbody>
 		</Table.Root>
 	);
 };
 
-export const NonMemberUsersTable = () => {
+export const NonMemberUsersTable = ({
+	canEditRoles,
+}: {
+	canEditRoles: boolean;
+}) => {
 	const { data: users } = useAllUsers();
 	const nonMemberUsers = users.filter((user) =>
 		user.roles.every((role) => role.id !== ROLE_IDS.MEMBER),
@@ -70,7 +78,7 @@ export const NonMemberUsersTable = () => {
 			</thead>
 			<tbody>
 				{nonMemberUsers.map((user) => (
-					<UserTableRow key={user.id} user={user} />
+					<UserTableRow key={user.id} user={user} canEditRoles={canEditRoles} />
 				))}
 			</tbody>
 		</Table.Root>
@@ -82,8 +90,10 @@ const ROLE_SLICE_LIMIT = 3;
 
 const UserTableRow = ({
 	user,
+	canEditRoles,
 }: {
 	user: AdminUserGetUsersResponse[number];
+	canEditRoles: boolean;
 }) => {
 	const { mutate: updateRole } = useUpdateRole(user.id);
 	const { mutate: confirmPayment } = useConfirmPayment(user.id);
@@ -279,9 +289,11 @@ const UserTableRow = ({
 							+{user.roles.length - ROLE_SLICE_LIMIT}
 						</span>
 					)}
-					<IconButton type="button" label="ロールを編集" onClick={editRole}>
-						<Edit size={16} />
-					</IconButton>
+					{canEditRoles && (
+						<IconButton type="button" label="ロールを編集" onClick={editRole}>
+							<Edit size={16} />
+						</IconButton>
+					)}
 				</div>
 			</Table.Td>
 			<Table.Td>

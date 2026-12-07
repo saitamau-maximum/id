@@ -5,6 +5,7 @@ import type { MetaFunction } from "react-router";
 import { css } from "styled-system/css";
 import { RoleBadge } from "~/components/feature/user/role-badge";
 import { ButtonLike } from "~/components/ui/button-like";
+import { useAuth } from "~/hooks/use-auth";
 import { useToast } from "~/hooks/use-toast";
 import {
 	MemberUsersTable,
@@ -18,6 +19,9 @@ export const meta: MetaFunction = () => {
 };
 
 export default function AdminUsers() {
+	const { user } = useAuth();
+	const canEditRoles =
+		user?.roles.some((role) => role.id === ROLE_IDS.ADMIN) ?? false;
 	const { data: users } = useAllUsers();
 	const { pushToast } = useToast();
 	const [isCopying, setIsCopying] = useState(false);
@@ -75,11 +79,15 @@ export default function AdminUsers() {
 					このテーブルには、現在のメンバーであるユーザーが含まれます。
 					<br />
 					また、年度移行期間中は今年の支払いをしていなくとも、来年度のメンバーシップを持つユーザーとして表示されます。
-					<br />
-					<span className={css({ marginRight: 1 })}>
-						<RoleBadge role={ROLE_BY_ID[ROLE_IDS.MEMBER]} />
-					</span>
-					を削除することで、非会員にすることができます。
+					{canEditRoles && (
+						<>
+							<br />
+							<span className={css({ marginRight: 1 })}>
+								<RoleBadge role={ROLE_BY_ID[ROLE_IDS.MEMBER]} />
+							</span>
+							を削除することで、非会員にすることができます。
+						</>
+					)}
 				</p>
 				<div
 					className={css({
@@ -95,7 +103,7 @@ export default function AdminUsers() {
 						</ButtonLike>
 					</button>
 				</div>
-				<MemberUsersTable />
+				<MemberUsersTable canEditRoles={canEditRoles} />
 			</div>
 			<div>
 				<h2
@@ -123,7 +131,7 @@ export default function AdminUsers() {
 					</span>
 					が付与され、自動的に会員に戻ります。
 				</p>
-				<NonMemberUsersTable />
+				<NonMemberUsersTable canEditRoles={canEditRoles} />
 			</div>
 		</div>
 	);

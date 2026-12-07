@@ -1,3 +1,4 @@
+import { ROLE_IDS } from "@idp/schema/entity/role";
 import type { User } from "@idp/schema/entity/user";
 import type { ComponentProps } from "react";
 import { Outlet } from "react-router";
@@ -66,7 +67,9 @@ const NAVIGATION = [
 
 export default function AdminLayout() {
 	const { user } = useAuth();
-	const { data: requests } = useCertificationRequests();
+	const isAdmin =
+		user?.roles.some((role) => role.id === ROLE_IDS.ADMIN) ?? false;
+	const { data: requests } = useCertificationRequests(isAdmin);
 
 	if (!user) {
 		return null;
